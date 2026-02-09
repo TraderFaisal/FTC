@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FTC VIP | TRADER FAISAL</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cyan: #00f2ff;
+            --purple: #7000ff;
+            --green: #00ffa3;
+            --red: #ff0055;
+            --bg: #050a10;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg);
+            color: #fff;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #101a25 0%, #050a10 100%);
+        }
+
+        .neon-card {
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(10, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 5%;
+            border-bottom: 2px solid var(--cyan);
+            background: rgba(0,0,0,0.9);
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        .logo { font-family: 'Orbitron'; font-size: 24px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            padding: 20px 5%;
+        }
+
+        .chart-frame { height: 500px; overflow: hidden; }
+
+        .btn {
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Orbitron';
+            width: 100%;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px var(--cyan);
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn:hover { transform: scale(1.02); filter: brightness(1.2); }
+        .btn-affiliate { 
+            background: linear-gradient(45deg, var(--purple), var(--cyan)); 
+            color: white; 
+            box-shadow: 0 0 20px rgba(112, 0, 255, 0.6);
+            margin-top: 15px;
+        }
+
+        .signal-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            border-left: 5px solid var(--cyan);
+            animation: emerge 0.5s ease;
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 15px; right: 15px;
+            font-family: 'Orbitron';
+            color: var(--cyan);
+            font-size: 20px;
+        }
+
+        input, select {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.5);
+            border: 1px solid #333; color: #fff; margin-bottom: 12px; border-radius: 8px;
+        }
+
+        #admin-panel {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 1000;
+            width: 90%; max-width: 400px; padding: 30px; border: 2px solid var(--purple);
+        }
+
+        @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<audio id="sig-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-software-interface-start-2574.mp3"></audio>
+
+<header>
+    <div class="logo">FTC PRO VIP</div>
+    <div style="display: flex; gap: 10px;">
+        <a href="https://broker-qx.pro/sign-up/?lid=1521548" target="_blank" class="btn" style="width: auto; background: var(--green); box-shadow: 0 0 10px var(--green);">GET BONUS</a>
+        <button class="btn" style="width: auto; background: var(--purple); color: #fff;" onclick="openAdmin()">ADMIN</button>
+    </div>
+</header>
+
+<div class="container">
+    <section>
+        <div class="neon-card chart-frame" id="tradingview_chart"></div>
+        <div class="neon-card" style="margin-top: 20px; display: flex; align-items: center; gap: 15px;">
+            <select id="asset-switch" onchange="changeMarket(this.value)" style="margin: 0; width: 200px;">
+                <option value="FX:EURUSD">EUR/USD</option>
+                <option value="FX:GBPUSD">GBP/USD</option>
+                <option value="BITSTAMP:BTCUSD">BITCOIN</option>
+                <option value="OANDA:XAUUSD">GOLD (XAU/USD)</option>
+            </select>
+            <div style="margin-left: auto; font-family: 'Orbitron'; font-size: 14px; color: var(--green);">● SERVER LIVE</div>
+        </div>
+    </section>
+
+    <aside>
+        <div class="neon-card" style="margin-bottom: 20px; border-color: var(--green); text-align: center;">
+            <h3 style="font-family: 'Orbitron'; font-size: 14px; margin-top: 0; color: var(--green);">OFFICIAL BROKER</h3>
+            <p style="font-size: 12px; opacity: 0.8;">Register via our link to get VIP signals & 100% Bonus.</p>
+            <a href="https://broker-qx.pro/sign-up/?lid=1521548" target="_blank" class="btn btn-affiliate">REGISTER NOW</a>
+        </div>
+
+        <div class="neon-card" id="user-verify-box" style="margin-bottom: 20px; border-color: var(--purple);">
+            <h3 style="font-family: 'Orbitron'; font-size: 14px; margin-top: 0;">🛡️ VERIFY QUOTEX ID</h3>
+            <input type="text" id="user_id_input" placeholder="Enter Quotex ID">
+            <button class="btn" onclick="submitId()">VERIFY ACCOUNT</button>
+            <p id="verify-status" style="text-align: center; margin-top: 10px; font-size: 12px;"></p>
+        </div>
+
+        <div class="neon-card" style="min-height: 300px;">
+            <h3 style="font-family: 'Orbitron'; font-size: 14px; margin-top: 0; color: var(--cyan);">📶 LIVE SIGNALS</h3>
+            <div id="signal-display">
+                <div style="text-align: center; margin-top: 50px;">
+                    <p style="font-size: 30px; margin-bottom: 5px;">🔒</p>
+                    <p style="font-size: 13px;">Don't have an account?</p>
+                    <a href="https://broker-qx.pro/sign-up/?lid=1521548" target="_blank" style="color: var(--cyan); font-size: 13px;">Create account here</a>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div id="admin-panel" class="neon-card">
+    <h2 style="text-align: center; font-family: 'Orbitron'; color: var(--purple);">Admin CONTROL</h2>
+    <div id="admin-auth">
+        <input type="password" id="admin_pass" placeholder="Enter Password">
+        <button class="btn" onclick="loginAdmin()">LOGIN</button>
+    </div>
+    <div id="admin-ui" style="display: none;">
+        <input type="text" id="sig_asset" placeholder="e.g. EUR/USD">
+        <select id="sig_dir">
+            <option value="CALL ⬆️">CALL (BUY)</option>
+            <option value="PUT ⬇️">PUT (SELL)</option>
+        </select>
+        <button class="btn" onclick="sendSignal()">BROADCAST SIGNAL</button>
+        <div id="request-list" style="margin-top: 20px; font-size: 12px;"></div>
+    </div>
+    <button onclick="closeAdmin()" style="background: none; border: none; color: #555; width: 100%; margin-top: 15px; cursor: pointer;">Cancel</button>
+</div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+    // --- FIREBASE CONFIG ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAo9Zp6bZWyvl0YV7COOLeXxw9ngBBkHCM",
+        authDomain: "traderfaisal-29b29.firebaseapp.com",
+        databaseURL: "https://traderfaisal-29b29-default-rtdb.firebaseio.com",
+        projectId: "traderfaisal-29b29",
+        storageBucket: "traderfaisal-29b29.firebasestorage.app",
+        messagingSenderId: "329857748725",
+        appId: "1:329857748725:web:3b63e08b923367f025ffbc"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let isApproved = false;
+    let myID = "";
+
+    function changeMarket(pair) {
+        new TradingView.widget({ "autosize": true, "symbol": pair, "interval": "1", "theme": "dark", "container_id": "tradingview_chart" });
+    }
+    changeMarket("FX:EURUSD");
+
+    db.ref('live_signal').on('value', (snapshot) => {
+        if(!isApproved) return;
+        const data = snapshot.val();
+        if(!data) return;
+        document.getElementById('sig-sound').play();
+        const display = document.getElementById('signal-display');
+        const color = data.dir.includes('CALL') ? 'var(--green)' : 'var(--red)';
+        display.innerHTML = `
+            <div class="signal-item" style="border-left-color: ${color}">
+                <div class="timer-display" id="clock">30s</div>
+                <div style="font-size: 12px; opacity: 0.6;">${data.asset}</div>
+                <div style="font-size: 24px; font-weight: bold; color: ${color}">${data.dir}</div>
+            </div>`;
+        let timeLeft = 30;
+        const timer = setInterval(() => {
+            timeLeft--;
+            if(document.getElementById('clock')) document.getElementById('clock').innerText = timeLeft + "s";
+            if(timeLeft <= 0) { clearInterval(timer); display.style.opacity = "0.4"; }
+        }, 1000);
+    });
+
+    function submitId() {
+        myID = document.getElementById('user_id_input').value;
+        if(!myID) return alert("Enter ID");
+        db.ref('user_requests/' + myID).set({ id: myID, status: 'pending' });
+        document.getElementById('verify-status').innerText = "Request Sent! Contact Admin.";
+    }
+
+    setInterval(() => {
+        if(myID && !isApproved) {
+            db.ref('user_requests/' + myID).once('value', (snap) => {
+                if(snap.val() && snap.val().status === 'approved') {
+                    isApproved = true;
+                    document.getElementById('user-verify-box').innerHTML = "<p style='color:var(--green); text-align:center;'>VERIFIED PRO ✅</p>";
+                    document.getElementById('signal-display').innerHTML = "<p style='text-align:center; opacity:0.5;'>Ready for Signal...</p>";
+                }
+            });
+        }
+    }, 3000);
+
+    function openAdmin() { document.getElementById('admin-panel').style.display = 'block'; }
+    function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
+    function loginAdmin() {
+        if(document.getElementById('admin_pass').value === "MrFaisalAhmed") {
+            document.getElementById('admin-auth').style.display = 'none';
+            document.getElementById('admin-ui').style.display = 'block';
+            fetchRequests();
+        }
+    }
+    function fetchRequests() {
+        db.ref('user_requests').on('value', (snap) => {
+            const data = snap.val();
+            let html = "";
+            for(let key in data) {
+                if(data[key].status === 'pending') {
+                    html += `<div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                                <span>ID: ${key}</span>
+                                <button onclick="approveUser('${key}')" style="background:green; color:white; border:none; padding:2px 5px; cursor:pointer;">Approve</button>
+                             </div>`;
+                }
+            }
+            document.getElementById('request-list').innerHTML = html || "No requests.";
+        });
+    }
+    function approveUser(id) { db.ref('user_requests/' + id).update({ status: 'approved' }); }
+    function sendSignal() {
+        const asset = document.getElementById('sig_asset').value || "EUR/USD";
+        const dir = document.getElementById('sig_dir').value;
+        db.ref('live_signal').set({ asset, dir, time: Date.now() });
+        closeAdmin();
+    }
+</script>
+<footer style="margin-top: 50px; padding: 30px 5%; background: rgba(0,0,0,0.9); border-top: 1px solid var(--cyan); text-align: center;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="font-family: 'Orbitron'; color: var(--cyan); font-size: 18px; margin-bottom: 10px;">
+            NEED HELP OR VIP ACCESS?
+        </div>
+        <p style="font-size: 14px; opacity: 0.7; margin-bottom: 20px;">
+            If you face any issues with verification or signals, contact our official support 24/7.
+        </p>
+        
+        <a href="https://t.me/TraderFaisalAhmed" target="_blank" style="
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #0088cc;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: 'Orbitron';
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 136, 204, 0.6);
+            transition: 0.3s;
+        " onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 0 30px rgba(0, 136, 204, 0.9)';" 
+           onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 0 20px rgba(0, 136, 204, 0.6)';"
+        >
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" width="20" height="20" alt="Telegram">
+            MESSAGE ON TELEGRAM
+        </a>
+        
+        <div style="margin-top: 30px; font-size: 12px; opacity: 0.5;">
+            &copy; 2026 TRADER FAISAL VIP | Developed by MR FAISAL
+        </div>
+    </div>
+</footer>
+</body>
+</html>
